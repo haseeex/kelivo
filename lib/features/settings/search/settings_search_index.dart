@@ -489,7 +489,8 @@ class SettingsSearchIndex {
       SettingsSearchDestination.networkProxy,
       (l) => l.settingsPageNetworkProxy,
       page: true,
-      keywords: 'network proxy socks http 网络 網路 代理 端口 埠',
+      keywords:
+          'network proxy socks http 网络 網路 代理 端口 埠 ca certificate tls ssl 证书 憑證 自签 自簽 信任',
     );
     add(
       'backup',

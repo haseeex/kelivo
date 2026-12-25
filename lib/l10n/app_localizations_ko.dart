@@ -7749,6 +7749,63 @@ class AppLocalizationsKo extends AppLocalizations {
       '전역 프록시와 공급자 프록시가 모두 활성화된 경우 공급자 수준 프록시가 우선합니다.';
 
   @override
+  String get customCaCertificatesTitle => '사용자 지정 CA 인증서';
+
+  @override
+  String get customCaCertificatesDescription =>
+      'HTTPS 연결에 신뢰할 CA 인증서를 추가합니다(예: 자체 인증 기관에서 발급한 인증서).';
+
+  @override
+  String get customCaCertificatesEmpty => '사용자 지정 CA 인증서 없음';
+
+  @override
+  String get customCaImportButton => '인증서 가져오기';
+
+  @override
+  String get customCaImportTitle => 'CA 인증서 가져오기';
+
+  @override
+  String get customCaImportHint =>
+      'PEM 인증서 파일(.crt, .pem)을 선택하거나 아래에 인증서 텍스트를 붙여 넣으세요.';
+
+  @override
+  String get customCaPickFile => '파일 선택';
+
+  @override
+  String get customCaImportConfirm => '가져오기';
+
+  @override
+  String get customCaFileReadFailed => '선택한 파일을 읽을 수 없습니다.';
+
+  @override
+  String get customCaInvalidPem => '올바른 PEM 인증서가 아닙니다.';
+
+  @override
+  String get customCaDuplicate => '이미 추가된 인증서입니다.';
+
+  @override
+  String get customCaAdded => '인증서가 추가됨';
+
+  @override
+  String get customCaExpired => '만료됨';
+
+  @override
+  String customCaValidUntil(String date) {
+    return '$date까지 유효';
+  }
+
+  @override
+  String get customCaRemove => '제거';
+
+  @override
+  String get customCaRemoveTitle => 'CA 인증서 제거';
+
+  @override
+  String customCaRemoveMessage(String name) {
+    return '\"$name\"을(를) 제거할까요? 이 인증서에 의존하는 HTTPS 연결은 더 이상 신뢰되지 않을 수 있습니다.';
+  }
+
+  @override
   String get settingsPageAutoRetry => '자동 재시도';
 
   @override

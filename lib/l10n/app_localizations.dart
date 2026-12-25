@@ -14329,6 +14329,108 @@ abstract class AppLocalizations {
   /// **'When both global and provider proxies are enabled, provider-level proxy takes priority.'**
   String get networkProxyPriorityNote;
 
+  /// Section header in Network Proxy settings for the list of user-installed CA certificates.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom CA Certificates'**
+  String get customCaCertificatesTitle;
+
+  /// Description below the custom CA certificates header explaining what the trusted certificates are used for.
+  ///
+  /// In en, this message translates to:
+  /// **'Add CA certificates to trust for HTTPS connections, such as certificates issued by your own certificate authority.'**
+  String get customCaCertificatesDescription;
+
+  /// Placeholder shown when no custom CA certificate has been added.
+  ///
+  /// In en, this message translates to:
+  /// **'No custom CA certificates'**
+  String get customCaCertificatesEmpty;
+
+  /// Button that opens the import dialog for a CA certificate.
+  ///
+  /// In en, this message translates to:
+  /// **'Import Certificate'**
+  String get customCaImportButton;
+
+  /// Title of the dialog where the user picks or pastes a CA certificate.
+  ///
+  /// In en, this message translates to:
+  /// **'Import CA Certificate'**
+  String get customCaImportTitle;
+
+  /// Hint in the import dialog explaining the accepted PEM file types and paste option.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a PEM certificate file (.crt, .pem), or paste the certificate text below.'**
+  String get customCaImportHint;
+
+  /// Button in the import dialog that opens the file picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose File'**
+  String get customCaPickFile;
+
+  /// Button in the import dialog that confirms importing the certificate.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get customCaImportConfirm;
+
+  /// Error shown in the import dialog when the selected file cannot be read.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read the selected file.'**
+  String get customCaFileReadFailed;
+
+  /// Error shown in the import dialog when the certificate text is empty or not a valid PEM certificate.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a valid PEM certificate.'**
+  String get customCaInvalidPem;
+
+  /// Error shown in the import dialog when the same certificate is already in the list.
+  ///
+  /// In en, this message translates to:
+  /// **'This certificate has already been added.'**
+  String get customCaDuplicate;
+
+  /// Snackbar confirmation shown after a CA certificate is imported.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate added'**
+  String get customCaAdded;
+
+  /// Badge shown on a custom CA certificate whose validity has ended.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get customCaExpired;
+
+  /// Validity end date of a custom CA certificate; {date} is a formatted date.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid until {date}'**
+  String customCaValidUntil(String date);
+
+  /// Tooltip of the delete action on a custom CA certificate and the confirm button in the removal dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get customCaRemove;
+
+  /// Title of the dialog that confirms removing a custom CA certificate.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove CA Certificate'**
+  String get customCaRemoveTitle;
+
+  /// Confirmation message of the removal dialog; {name} is the certificate name.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove \"{name}\"? HTTPS connections that rely on this certificate may no longer be trusted.'**
+  String customCaRemoveMessage(String name);
+
   /// Settings menu item and page title for automatic retry configuration.
   ///
   /// In en, this message translates to:

@@ -31,6 +31,7 @@ import '../services/search/web_fetch_service.dart';
 import '../services/tts/network_tts.dart';
 import '../services/tts/tts_text_selection.dart';
 import '../services/asr/asr_service_options.dart';
+import '../services/network/custom_ca_trust.dart';
 import '../services/network/request_logger.dart';
 import '../services/logging/context_logger.dart';
 import '../services/logging/flutter_logger.dart';
@@ -40,6 +41,7 @@ import '../models/avatar_config.dart';
 import '../models/backup.dart';
 import '../models/backup_encryption_algorithm.dart';
 import '../models/compress_context_options.dart';
+import '../models/custom_ca_certificate.dart';
 import '../models/auto_retry_options.dart';
 import '../models/provider_group.dart';
 import '../models/provider_balance_refresh_interval.dart';
@@ -499,6 +501,7 @@ class SettingsProvider extends ChangeNotifier {
   static const String _globalProxyUsernameKey = 'global_proxy_username_v1';
   static const String _globalProxyPasswordKey = 'global_proxy_password_v1';
   static const String _globalProxyBypassKey = 'global_proxy_bypass_v1';
+  static const String _customCaCertificatesKey = 'custom_ca_certificates_v1';
   static const String _defaultGlobalProxyBypassRules =
       'localhost,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,::1';
   static const String _autoRetryOptionsKey = 'auto_retry_options';
@@ -775,6 +778,9 @@ class SettingsProvider extends ChangeNotifier {
   String _globalProxyUsername = '';
   String _globalProxyPassword = '';
   String _globalProxyBypass = _defaultGlobalProxyBypassRules;
+
+  List<CustomCaCertificate> _customCaCertificates = const [];
+  List<CustomCaCertificate> get customCaCertificates => _customCaCertificates;
 
   bool get globalProxyEnabled => _globalProxyEnabled;
   String get globalProxyType => _globalProxyType; // http|https|socks5
@@ -1701,6 +1707,7 @@ class SettingsProvider extends ChangeNotifier {
     } else {
       _globalProxyBypass = bypass;
     }
+    _loadCustomCaCertificates(prefs);
 
     _autoRetry = const AutoRetryOptions.defaults();
     final autoRetryStr = prefs.getString(_autoRetryOptionsKey);
@@ -1939,6 +1946,75 @@ class SettingsProvider extends ChangeNotifier {
     await prefs.setString(_globalProxyBypassKey, _globalProxyBypass);
   }
 
+  void _loadCustomCaCertificates(BusinessPreferences prefs) {
+    final raw = prefs.getString(_customCaCertificatesKey);
+    if (raw == null || raw.isEmpty) return;
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return;
+      final certificates = <CustomCaCertificate>[];
+      for (final entry in decoded) {
+        if (entry is! Map) continue;
+        try {
+          certificates.add(
+            CustomCaCertificate.fromJson(Map<String, dynamic>.from(entry)),
+          );
+        } catch (_) {}
+      }
+      _customCaCertificates = List.unmodifiable(certificates);
+    } catch (_) {}
+  }
+
+  /// Adds the CA certificate in [pem] to the trusted certificates.
+  ///
+  /// Throws [FormatException] when [pem] is not a valid certificate and
+  /// [StateError] when the same certificate is already installed.
+  Future<CustomCaCertificate> addCustomCaCertificate({
+    required String pem,
+    String? name,
+  }) async {
+    final certificate = CustomCaCertificate.fromPem(
+      name: name,
+      pem: pem,
+      addedAt: DateTime.now().millisecondsSinceEpoch,
+    );
+    if (_customCaCertificates.any(
+      (installed) => installed.fingerprint == certificate.fingerprint,
+    )) {
+      throw StateError('custom_ca_duplicate');
+    }
+    _customCaCertificates = List.unmodifiable([
+      ..._customCaCertificates,
+      certificate,
+    ]);
+    notifyListeners();
+    await _preferences.setString(
+      _customCaCertificatesKey,
+      jsonEncode(_customCaCertificates.map((c) => c.toJson()).toList()),
+    );
+    applyGlobalProxyOverridesIfNeeded();
+    return certificate;
+  }
+
+  Future<void> removeCustomCaCertificate(String fingerprint) async {
+    final remaining = _customCaCertificates
+        .where((certificate) => certificate.fingerprint != fingerprint)
+        .toList(growable: false);
+    if (remaining.length == _customCaCertificates.length) return;
+    _customCaCertificates = List.unmodifiable(remaining);
+    notifyListeners();
+    final prefs = _preferences;
+    if (remaining.isEmpty) {
+      await prefs.remove(_customCaCertificatesKey);
+    } else {
+      await prefs.setString(
+        _customCaCertificatesKey,
+        jsonEncode(remaining.map((c) => c.toJson()).toList()),
+      );
+    }
+    applyGlobalProxyOverridesIfNeeded();
+  }
+
   Future<void> setAutoRetryOptions(AutoRetryOptions v) async {
     _autoRetry = v;
     AutoRetryConfig.current = v;
@@ -2017,11 +2093,27 @@ class SettingsProvider extends ChangeNotifier {
       final pass = _globalProxyPassword;
       final type = _globalProxyType;
       final bypass = _globalProxyBypass;
-      final sig = [enabled, type, host, portStr, user, pass, bypass].join('|');
+      final caSignature = _customCaCertificates
+          .map((certificate) => certificate.fingerprint)
+          .join(',');
+      final sig = [
+        enabled,
+        type,
+        host,
+        portStr,
+        user,
+        pass,
+        bypass,
+        caSignature,
+      ].join('|');
       if (_lastProxySignature == sig) return;
       _lastProxySignature = sig;
+      CustomCaTrust.apply(_customCaCertificates);
+      final securityContext = CustomCaTrust.context;
       if (!enabled || host.isEmpty || portStr.isEmpty) {
-        HttpOverrides.global = null;
+        HttpOverrides.global = securityContext == null
+            ? null
+            : _CustomCaHttpOverrides(securityContext);
         return;
       }
       final port = int.tryParse(portStr) ?? 8080;
@@ -2032,6 +2124,7 @@ class SettingsProvider extends ChangeNotifier {
           username: user.isEmpty ? null : user,
           password: pass,
           bypassRules: bypass,
+          securityContext: securityContext,
         );
       } else {
         HttpOverrides.global = _ProxyHttpOverrides(
@@ -2040,6 +2133,7 @@ class SettingsProvider extends ChangeNotifier {
           username: user.isEmpty ? null : user,
           password: pass,
           bypassRules: bypass,
+          securityContext: securityContext,
         );
       }
     } catch (_) {
@@ -7922,16 +8016,18 @@ class _ProxyHttpOverrides extends HttpOverrides {
   final String? username;
   final String? password;
   final String bypassRules;
+  final SecurityContext? securityContext;
   _ProxyHttpOverrides({
     required this.host,
     required this.port,
     this.username,
     this.password,
     required this.bypassRules,
+    this.securityContext,
   });
   @override
   HttpClient createHttpClient(SecurityContext? context) {
-    final client = super.createHttpClient(context);
+    final client = super.createHttpClient(context ?? securityContext);
     client.findProxy = (uri) => _shouldBypassProxy(uri.host, bypassRules)
         ? 'DIRECT'
         : 'PROXY $host:$port';
@@ -7953,16 +8049,19 @@ class _SocksProxyHttpOverrides extends HttpOverrides {
   final String? username;
   final String? password;
   final String bypassRules;
+  final SecurityContext? securityContext;
   _SocksProxyHttpOverrides({
     required this.host,
     required this.port,
     this.username,
     this.password,
     required this.bypassRules,
+    this.securityContext,
   });
   @override
   HttpClient createHttpClient(SecurityContext? context) {
-    final client = super.createHttpClient(context);
+    final effectiveContext = context ?? securityContext;
+    final client = super.createHttpClient(effectiveContext);
     Future<InternetAddress?>? proxyAddrFuture;
 
     ConnectionTask<Socket> directConnection(Uri uri) {
@@ -7970,7 +8069,7 @@ class _SocksProxyHttpOverrides extends HttpOverrides {
         final Future<SecureSocket> socket = SecureSocket.connect(
           uri.host,
           uri.port,
-          context: context,
+          context: effectiveContext,
         );
         return ConnectionTask.fromSocket(
           socket,
@@ -8027,7 +8126,10 @@ class _SocksProxyHttpOverrides extends HttpOverrides {
         if (uri.scheme == 'https') {
           final Future<SecureSocket> secureSocket;
           return ConnectionTask.fromSocket(
-            secureSocket = (await socket).secure(uri.host, context: context),
+            secureSocket = (await socket).secure(
+              uri.host,
+              context: effectiveContext,
+            ),
             () async => (await secureSocket).close(),
           );
         }
@@ -8042,6 +8144,15 @@ class _SocksProxyHttpOverrides extends HttpOverrides {
     }
     return client;
   }
+}
+
+/// Applies the custom CA trust context when no proxy is configured.
+class _CustomCaHttpOverrides extends HttpOverrides {
+  _CustomCaHttpOverrides(this.securityContext);
+  final SecurityContext securityContext;
+  @override
+  HttpClient createHttpClient(SecurityContext? context) =>
+      super.createHttpClient(context ?? securityContext);
 }
 
 enum ProviderKind { openai, google, claude }

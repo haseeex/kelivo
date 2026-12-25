@@ -10,7 +10,10 @@ import 'package:provider/provider.dart';
 import '../../shared/widgets/ios_switch.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../core/models/custom_ca_certificate.dart';
 import '../../core/providers/settings_provider.dart';
+import '../../features/settings/widgets/custom_ca_certificate_tile.dart';
+import '../../features/settings/widgets/custom_ca_import_dialog.dart';
 import 'package:Kelivo/theme/app_semantic_colors.dart';
 import 'package:Kelivo/shared/widgets/section_card.dart';
 
@@ -335,6 +338,84 @@ class _DesktopNetworkProxyPaneState extends State<DesktopNetworkProxyPane> {
                     ),
                 ],
               ),
+
+              const SizedBox(height: 10),
+              SectionCard(
+                padding: const EdgeInsets.all(12),
+                radius: 18,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(4, 2, 4, 4),
+                    child: Text(
+                      l10n.customCaCertificatesTitle,
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: AppFontWeights.semibold,
+                        color: cs.onSurface.withValues(alpha: 0.95),
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(4, 0, 4, 6),
+                    child: Text(
+                      l10n.customCaCertificatesDescription,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: cs.onSurface.withValues(alpha: 0.6),
+                      ),
+                    ),
+                  ),
+                  Consumer<SettingsProvider>(
+                    builder: (context, settings, _) {
+                      final certificates = settings.customCaCertificates;
+                      if (certificates.isEmpty) {
+                        return Padding(
+                          padding: const EdgeInsets.fromLTRB(4, 4, 4, 6),
+                          child: Text(
+                            l10n.customCaCertificatesEmpty,
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: cs.onSurface.withValues(alpha: 0.55),
+                            ),
+                          ),
+                        );
+                      }
+                      return Column(
+                        children: [
+                          for (
+                            var index = 0;
+                            index < certificates.length;
+                            index++
+                          ) ...[
+                            if (index > 0) _rowDivider(context),
+                            CustomCaCertificateTile(
+                              certificate: certificates[index],
+                              onRemove: () =>
+                                  _removeCustomCa(context, certificates[index]),
+                            ),
+                          ],
+                        ],
+                      );
+                    },
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: 4,
+                    ),
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: _DeskIosButton(
+                        label: l10n.customCaImportButton,
+                        filled: false,
+                        dense: true,
+                        onTap: () => _importCustomCa(context),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ],
           ),
         ),
@@ -402,6 +483,28 @@ class _DesktopNetworkProxyPaneState extends State<DesktopNetworkProxyPane> {
         _testError = e.toString();
       });
     }
+  }
+
+  Future<void> _importCustomCa(BuildContext context) async {
+    final added = await CustomCaImportDialog.show(context);
+    if (added == null || !context.mounted) return;
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      SnackBar(content: Text(AppLocalizations.of(context)!.customCaAdded)),
+    );
+  }
+
+  Future<void> _removeCustomCa(
+    BuildContext context,
+    CustomCaCertificate certificate,
+  ) async {
+    final confirmed = await confirmRemoveCustomCaCertificate(
+      context,
+      certificate,
+    );
+    if (!confirmed || !context.mounted) return;
+    await context.read<SettingsProvider>().removeCustomCaCertificate(
+      certificate.fingerprint,
+    );
   }
 }
 

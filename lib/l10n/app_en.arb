@@ -4003,6 +4003,84 @@
   },
   "networkProxyNoUrl": "Please enter a URL",
   "networkProxyPriorityNote": "When both global and provider proxies are enabled, provider-level proxy takes priority.",
+  "customCaCertificatesTitle": "Custom CA Certificates",
+  "@customCaCertificatesTitle": {
+    "description": "Section header in Network Proxy settings for the list of user-installed CA certificates."
+  },
+  "customCaCertificatesDescription": "Add CA certificates to trust for HTTPS connections, such as certificates issued by your own certificate authority.",
+  "@customCaCertificatesDescription": {
+    "description": "Description below the custom CA certificates header explaining what the trusted certificates are used for."
+  },
+  "customCaCertificatesEmpty": "No custom CA certificates",
+  "@customCaCertificatesEmpty": {
+    "description": "Placeholder shown when no custom CA certificate has been added."
+  },
+  "customCaImportButton": "Import Certificate",
+  "@customCaImportButton": {
+    "description": "Button that opens the import dialog for a CA certificate."
+  },
+  "customCaImportTitle": "Import CA Certificate",
+  "@customCaImportTitle": {
+    "description": "Title of the dialog where the user picks or pastes a CA certificate."
+  },
+  "customCaImportHint": "Choose a PEM certificate file (.crt, .pem), or paste the certificate text below.",
+  "@customCaImportHint": {
+    "description": "Hint in the import dialog explaining the accepted PEM file types and paste option."
+  },
+  "customCaPickFile": "Choose File",
+  "@customCaPickFile": {
+    "description": "Button in the import dialog that opens the file picker."
+  },
+  "customCaImportConfirm": "Import",
+  "@customCaImportConfirm": {
+    "description": "Button in the import dialog that confirms importing the certificate."
+  },
+  "customCaFileReadFailed": "Could not read the selected file.",
+  "@customCaFileReadFailed": {
+    "description": "Error shown in the import dialog when the selected file cannot be read."
+  },
+  "customCaInvalidPem": "This is not a valid PEM certificate.",
+  "@customCaInvalidPem": {
+    "description": "Error shown in the import dialog when the certificate text is empty or not a valid PEM certificate."
+  },
+  "customCaDuplicate": "This certificate has already been added.",
+  "@customCaDuplicate": {
+    "description": "Error shown in the import dialog when the same certificate is already in the list."
+  },
+  "customCaAdded": "Certificate added",
+  "@customCaAdded": {
+    "description": "Snackbar confirmation shown after a CA certificate is imported."
+  },
+  "customCaExpired": "Expired",
+  "@customCaExpired": {
+    "description": "Badge shown on a custom CA certificate whose validity has ended."
+  },
+  "customCaValidUntil": "Valid until {date}",
+  "@customCaValidUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    },
+    "description": "Validity end date of a custom CA certificate; {date} is a formatted date."
+  },
+  "customCaRemove": "Remove",
+  "@customCaRemove": {
+    "description": "Tooltip of the delete action on a custom CA certificate and the confirm button in the removal dialog."
+  },
+  "customCaRemoveTitle": "Remove CA Certificate",
+  "@customCaRemoveTitle": {
+    "description": "Title of the dialog that confirms removing a custom CA certificate."
+  },
+  "customCaRemoveMessage": "Remove \"{name}\"? HTTPS connections that rely on this certificate may no longer be trusted.",
+  "@customCaRemoveMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    },
+    "description": "Confirmation message of the removal dialog; {name} is the certificate name."
+  },
   "settingsPageAutoRetry": "Auto Retry",
   "autoRetryEnableLabel": "Enable auto-retry",
   "autoRetryMaxRetries": "Max retries",

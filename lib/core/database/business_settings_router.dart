@@ -279,6 +279,7 @@ final class BusinessKeyRegistry {
     'environment_mirrors_v1',
     'environment_variables_v1',
     'environment_privacy_mode_v1',
+    'custom_ca_certificates_v1',
   };
 
   static BusinessKeyDisposition classify(String key) {

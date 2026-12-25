@@ -9,7 +9,10 @@ import 'package:socks5_proxy/socks_client.dart' as socks;
 
 import '../../../l10n/app_localizations.dart';
 import '../../../icons/lucide_adapter.dart';
+import '../../../core/models/custom_ca_certificate.dart';
 import '../../../core/providers/settings_provider.dart';
+import '../widgets/custom_ca_certificate_tile.dart';
+import '../widgets/custom_ca_import_dialog.dart';
 import '../../../shared/widgets/ios_switch.dart';
 import '../../../shared/widgets/ios_tactile.dart';
 import 'package:Kelivo/theme/app_semantic_colors.dart';
@@ -281,6 +284,8 @@ class _NetworkProxyPageState extends State<NetworkProxyPage> {
                 style: TextStyle(color: cs.error),
               ),
             ),
+          const SizedBox(height: 12),
+          _buildCustomCaSection(context),
         ],
       ),
     );
@@ -347,6 +352,111 @@ class _NetworkProxyPageState extends State<NetworkProxyPage> {
         _testErr = e.toString();
       });
     }
+  }
+
+  Widget _buildCustomCaSection(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final cs = Theme.of(context).colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 2, 12, 6),
+          child: Text(
+            l10n.customCaCertificatesTitle,
+            style: TextStyle(fontSize: 14, fontWeight: AppFontWeights.semibold),
+          ),
+        ),
+        SectionCard(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+              child: Text(
+                l10n.customCaCertificatesDescription,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: cs.onSurface.withValues(alpha: 0.6),
+                ),
+              ),
+            ),
+            Consumer<SettingsProvider>(
+              builder: (context, settings, _) {
+                final certificates = settings.customCaCertificates;
+                if (certificates.isEmpty) {
+                  return Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
+                    child: Text(
+                      l10n.customCaCertificatesEmpty,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: cs.onSurface.withValues(alpha: 0.55),
+                      ),
+                    ),
+                  );
+                }
+                return Column(
+                  children: [
+                    for (
+                      var index = 0;
+                      index < certificates.length;
+                      index++
+                    ) ...[
+                      if (index > 0)
+                        Divider(
+                          height: 1,
+                          thickness: 0.6,
+                          indent: 12,
+                          endIndent: 12,
+                          color: cs.outlineVariant.withValues(alpha: 0.1),
+                        ),
+                      CustomCaCertificateTile(
+                        certificate: certificates[index],
+                        onRemove: () =>
+                            _removeCustomCa(context, certificates[index]),
+                      ),
+                    ],
+                  ],
+                );
+              },
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 4, 12, 10),
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: _DeskIosButton(
+                  label: l10n.customCaImportButton,
+                  filled: false,
+                  dense: true,
+                  onTap: () => _importCustomCa(context),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Future<void> _importCustomCa(BuildContext context) async {
+    final added = await CustomCaImportDialog.show(context);
+    if (added == null || !context.mounted) return;
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      SnackBar(content: Text(AppLocalizations.of(context)!.customCaAdded)),
+    );
+  }
+
+  Future<void> _removeCustomCa(
+    BuildContext context,
+    CustomCaCertificate certificate,
+  ) async {
+    final confirmed = await confirmRemoveCustomCaCertificate(
+      context,
+      certificate,
+    );
+    if (!confirmed || !context.mounted) return;
+    await context.read<SettingsProvider>().removeCustomCaCertificate(
+      certificate.fingerprint,
+    );
   }
 }
 

@@ -2498,7 +2498,7 @@ packages:
     source: hosted
     version: "0.5.2"
   x509:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: x509
       sha256: cbd1a63846884afd273cda247b0365284c8d85a365ca98e110413f93d105b935

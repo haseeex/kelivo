@@ -8090,6 +8090,64 @@ class AppLocalizationsRu extends AppLocalizations {
       'Если включены и глобальный, и прокси провайдера, приоритет имеет прокси провайдера.';
 
   @override
+  String get customCaCertificatesTitle => 'Пользовательские CA-сертификаты';
+
+  @override
+  String get customCaCertificatesDescription =>
+      'Добавьте CA-сертификаты для доверия HTTPS-соединениям, например сертификаты, выпущенные вашим собственным удостоверяющим центром.';
+
+  @override
+  String get customCaCertificatesEmpty =>
+      'Пользовательские CA-сертификаты отсутствуют';
+
+  @override
+  String get customCaImportButton => 'Импортировать сертификат';
+
+  @override
+  String get customCaImportTitle => 'Импорт CA-сертификата';
+
+  @override
+  String get customCaImportHint =>
+      'Выберите файл сертификата PEM (.crt, .pem) или вставьте текст сертификата ниже.';
+
+  @override
+  String get customCaPickFile => 'Выбрать файл';
+
+  @override
+  String get customCaImportConfirm => 'Импортировать';
+
+  @override
+  String get customCaFileReadFailed => 'Не удалось прочитать выбранный файл.';
+
+  @override
+  String get customCaInvalidPem => 'Это не действительный сертификат PEM.';
+
+  @override
+  String get customCaDuplicate => 'Этот сертификат уже добавлен.';
+
+  @override
+  String get customCaAdded => 'Сертификат добавлен';
+
+  @override
+  String get customCaExpired => 'Истёк';
+
+  @override
+  String customCaValidUntil(String date) {
+    return 'Действует до $date';
+  }
+
+  @override
+  String get customCaRemove => 'Удалить';
+
+  @override
+  String get customCaRemoveTitle => 'Удалить CA-сертификат';
+
+  @override
+  String customCaRemoveMessage(String name) {
+    return 'Удалить «$name»? HTTPS-соединения, использующие этот сертификат, могут перестать быть доверенными.';
+  }
+
+  @override
   String get settingsPageAutoRetry => 'Автоповтор';
 
   @override

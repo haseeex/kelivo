@@ -7618,6 +7618,62 @@ class AppLocalizationsZh extends AppLocalizations {
   String get networkProxyPriorityNote => '当同时开启全局代理与供应商代理时，将优先使用供应商代理。';
 
   @override
+  String get customCaCertificatesTitle => '自定义 CA 证书';
+
+  @override
+  String get customCaCertificatesDescription =>
+      '添加需要信任的 CA 证书，用于 HTTPS 连接（例如由您自己的证书颁发机构签发的证书）。';
+
+  @override
+  String get customCaCertificatesEmpty => '尚未添加自定义 CA 证书';
+
+  @override
+  String get customCaImportButton => '导入证书';
+
+  @override
+  String get customCaImportTitle => '导入 CA 证书';
+
+  @override
+  String get customCaImportHint => '选择 PEM 格式的证书文件（.crt、.pem），或在下方粘贴证书文本。';
+
+  @override
+  String get customCaPickFile => '选择文件';
+
+  @override
+  String get customCaImportConfirm => '导入';
+
+  @override
+  String get customCaFileReadFailed => '无法读取所选文件。';
+
+  @override
+  String get customCaInvalidPem => '这不是有效的 PEM 证书。';
+
+  @override
+  String get customCaDuplicate => '该证书已添加。';
+
+  @override
+  String get customCaAdded => '证书已添加';
+
+  @override
+  String get customCaExpired => '已过期';
+
+  @override
+  String customCaValidUntil(String date) {
+    return '有效期至 $date';
+  }
+
+  @override
+  String get customCaRemove => '移除';
+
+  @override
+  String get customCaRemoveTitle => '移除 CA 证书';
+
+  @override
+  String customCaRemoveMessage(String name) {
+    return '移除“$name”？依赖该证书的 HTTPS 连接将不再被信任。';
+  }
+
+  @override
   String get settingsPageAutoRetry => '自动重试';
 
   @override
@@ -27560,6 +27616,62 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get networkProxyPriorityNote => '当同时开启全局代理与供应商代理时，将优先使用供应商代理。';
+
+  @override
+  String get customCaCertificatesTitle => '自定义 CA 证书';
+
+  @override
+  String get customCaCertificatesDescription =>
+      '添加需要信任的 CA 证书，用于 HTTPS 连接（例如由您自己的证书颁发机构签发的证书）。';
+
+  @override
+  String get customCaCertificatesEmpty => '尚未添加自定义 CA 证书';
+
+  @override
+  String get customCaImportButton => '导入证书';
+
+  @override
+  String get customCaImportTitle => '导入 CA 证书';
+
+  @override
+  String get customCaImportHint => '选择 PEM 格式的证书文件（.crt、.pem），或在下方粘贴证书文本。';
+
+  @override
+  String get customCaPickFile => '选择文件';
+
+  @override
+  String get customCaImportConfirm => '导入';
+
+  @override
+  String get customCaFileReadFailed => '无法读取所选文件。';
+
+  @override
+  String get customCaInvalidPem => '这不是有效的 PEM 证书。';
+
+  @override
+  String get customCaDuplicate => '该证书已添加。';
+
+  @override
+  String get customCaAdded => '证书已添加';
+
+  @override
+  String get customCaExpired => '已过期';
+
+  @override
+  String customCaValidUntil(String date) {
+    return '有效期至 $date';
+  }
+
+  @override
+  String get customCaRemove => '移除';
+
+  @override
+  String get customCaRemoveTitle => '移除 CA 证书';
+
+  @override
+  String customCaRemoveMessage(String name) {
+    return '移除“$name”？依赖该证书的 HTTPS 连接将不再被信任。';
+  }
 
   @override
   String get settingsPageAutoRetry => '自动重试';
@@ -47526,6 +47638,62 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get networkProxyPriorityNote => '同時啟用全域代理與供應商代理時，將優先使用供應商代理。';
+
+  @override
+  String get customCaCertificatesTitle => '自訂 CA 憑證';
+
+  @override
+  String get customCaCertificatesDescription =>
+      '新增需要信任的 CA 憑證，用於 HTTPS 連線（例如由您自己的憑證授權單位簽發的憑證）。';
+
+  @override
+  String get customCaCertificatesEmpty => '尚未新增自訂 CA 憑證';
+
+  @override
+  String get customCaImportButton => '匯入憑證';
+
+  @override
+  String get customCaImportTitle => '匯入 CA 憑證';
+
+  @override
+  String get customCaImportHint => '選擇 PEM 格式的憑證檔案（.crt、.pem），或在下方貼上憑證文字。';
+
+  @override
+  String get customCaPickFile => '選擇檔案';
+
+  @override
+  String get customCaImportConfirm => '匯入';
+
+  @override
+  String get customCaFileReadFailed => '無法讀取所選檔案。';
+
+  @override
+  String get customCaInvalidPem => '這不是有效的 PEM 憑證。';
+
+  @override
+  String get customCaDuplicate => '該憑證已新增。';
+
+  @override
+  String get customCaAdded => '憑證已新增';
+
+  @override
+  String get customCaExpired => '已過期';
+
+  @override
+  String customCaValidUntil(String date) {
+    return '有效期至 $date';
+  }
+
+  @override
+  String get customCaRemove => '移除';
+
+  @override
+  String get customCaRemoveTitle => '移除 CA 憑證';
+
+  @override
+  String customCaRemoveMessage(String name) {
+    return '移除「$name」？依賴該憑證的 HTTPS 連線將不再受信任。';
+  }
 
   @override
   String get settingsPageAutoRetry => '自動重試';

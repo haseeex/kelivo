@@ -7971,6 +7971,63 @@ class AppLocalizationsEn extends AppLocalizations {
       'When both global and provider proxies are enabled, provider-level proxy takes priority.';
 
   @override
+  String get customCaCertificatesTitle => 'Custom CA Certificates';
+
+  @override
+  String get customCaCertificatesDescription =>
+      'Add CA certificates to trust for HTTPS connections, such as certificates issued by your own certificate authority.';
+
+  @override
+  String get customCaCertificatesEmpty => 'No custom CA certificates';
+
+  @override
+  String get customCaImportButton => 'Import Certificate';
+
+  @override
+  String get customCaImportTitle => 'Import CA Certificate';
+
+  @override
+  String get customCaImportHint =>
+      'Choose a PEM certificate file (.crt, .pem), or paste the certificate text below.';
+
+  @override
+  String get customCaPickFile => 'Choose File';
+
+  @override
+  String get customCaImportConfirm => 'Import';
+
+  @override
+  String get customCaFileReadFailed => 'Could not read the selected file.';
+
+  @override
+  String get customCaInvalidPem => 'This is not a valid PEM certificate.';
+
+  @override
+  String get customCaDuplicate => 'This certificate has already been added.';
+
+  @override
+  String get customCaAdded => 'Certificate added';
+
+  @override
+  String get customCaExpired => 'Expired';
+
+  @override
+  String customCaValidUntil(String date) {
+    return 'Valid until $date';
+  }
+
+  @override
+  String get customCaRemove => 'Remove';
+
+  @override
+  String get customCaRemoveTitle => 'Remove CA Certificate';
+
+  @override
+  String customCaRemoveMessage(String name) {
+    return 'Remove \"$name\"? HTTPS connections that rely on this certificate may no longer be trusted.';
+  }
+
+  @override
   String get settingsPageAutoRetry => 'Auto Retry';
 
   @override

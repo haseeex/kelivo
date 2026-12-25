@@ -9,6 +9,7 @@ import 'package:http/http.dart' as http;
 import 'package:socks5_proxy/socks_client.dart' as socks;
 
 import '../logging/log_redactor.dart';
+import 'custom_ca_trust.dart';
 import 'provider_http_exception.dart';
 import 'request_logger.dart';
 import 'media_http_log.dart';
@@ -123,7 +124,7 @@ class DioHttpClient extends http.BaseClient {
                   proxyAddrFuture ??= _resolveProxyAddress(p.host);
                   final proxyAddr = await proxyAddrFuture;
                   if (proxyAddr == null) {
-                    return _directConnection(uri, null);
+                    return _directConnection(uri, CustomCaTrust.context);
                   }
 
                   final proxies = <socks.ProxySettings>[
@@ -144,7 +145,10 @@ class DioHttpClient extends http.BaseClient {
                   if (uri.scheme == 'https') {
                     final Future<SecureSocket> secureSocket;
                     return ConnectionTask.fromSocket(
-                      secureSocket = (await socket).secure(uri.host),
+                      secureSocket = (await socket).secure(
+                        uri.host,
+                        context: CustomCaTrust.context,
+                      ),
                       () async => (await secureSocket).close(),
                     );
                   }

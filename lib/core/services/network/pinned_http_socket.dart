@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'custom_ca_trust.dart';
+
 /// Opens an HTTP connection to a validated address, optionally via CONNECT.
 Future<ConnectionTask<Socket>> startPinnedHttpSocket(
   InternetAddress address,
@@ -34,7 +36,11 @@ Future<ConnectionTask<Socket>> startPinnedHttpSocket(
       StreamSubscription<RawSocketEvent>? subscription;
       if (proxy != null) {
         if (proxy.isScheme('https')) {
-          transport = await RawSecureSocket.secure(socket, host: proxy.host);
+          transport = await RawSecureSocket.secure(
+            socket,
+            host: proxy.host,
+            context: CustomCaTrust.context,
+          );
           checkActive();
         }
         subscription = await _openHttpTunnel(transport, proxy, address, port);
@@ -45,6 +51,7 @@ Future<ConnectionTask<Socket>> startPinnedHttpSocket(
           transport,
           subscription: subscription,
           host: tlsHostname,
+          context: CustomCaTrust.context,
         );
         subscription = null;
         checkActive();

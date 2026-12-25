@@ -8046,6 +8046,63 @@ class AppLocalizationsTr extends AppLocalizations {
       'Hem genel hem de sağlayıcı proxy\'si etkinleştirildiğinde, sağlayıcı düzeyindeki proxy öncelikli olur.';
 
   @override
+  String get customCaCertificatesTitle => 'Özel CA Sertifikaları';
+
+  @override
+  String get customCaCertificatesDescription =>
+      'HTTPS bağlantıları için güvenilir CA sertifikaları ekleyin; örneğin kendi sertifika yetkilinizin verdiği sertifikalar.';
+
+  @override
+  String get customCaCertificatesEmpty => 'Özel CA sertifikası yok';
+
+  @override
+  String get customCaImportButton => 'Sertifika İçe Aktar';
+
+  @override
+  String get customCaImportTitle => 'CA Sertifikası İçe Aktar';
+
+  @override
+  String get customCaImportHint =>
+      'Bir PEM sertifika dosyası (.crt, .pem) seçin veya sertifika metnini aşağıya yapıştırın.';
+
+  @override
+  String get customCaPickFile => 'Dosya Seç';
+
+  @override
+  String get customCaImportConfirm => 'İçe Aktar';
+
+  @override
+  String get customCaFileReadFailed => 'Seçilen dosya okunamadı.';
+
+  @override
+  String get customCaInvalidPem => 'Bu geçerli bir PEM sertifikası değil.';
+
+  @override
+  String get customCaDuplicate => 'Bu sertifika zaten eklendi.';
+
+  @override
+  String get customCaAdded => 'Sertifika eklendi';
+
+  @override
+  String get customCaExpired => 'Süresi doldu';
+
+  @override
+  String customCaValidUntil(String date) {
+    return '$date tarihine kadar geçerli';
+  }
+
+  @override
+  String get customCaRemove => 'Kaldır';
+
+  @override
+  String get customCaRemoveTitle => 'CA Sertifikasını Kaldır';
+
+  @override
+  String customCaRemoveMessage(String name) {
+    return '\"$name\" kaldırılsın mı? Bu sertifikaya dayanan HTTPS bağlantıları artık güvenilmeyebilir.';
+  }
+
+  @override
   String get settingsPageAutoRetry => 'Otomatik Yeniden Deneme';
 
   @override
